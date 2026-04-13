@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>⚡ TAP MASTERS - БЫСТРЫЙ ТАПЕР ⚡</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Мировой рейтинг */
+        .rank-bar {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+        }
+
+        .rank-title {
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .rank-list {
+            display: flex;
+            justify-content: space-between;
+            gap: 5px;
+        }
+
+        .rank-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 5px;
+            text-align: center;
+            flex: 1;
+        }
+
+        .rank-name {
+            font-size: 10px;
+            color: #ccc;
+        }
+
+        .rank-score {
+            font-size: 14px;
+            font-weight: bold;
+            color: gold;
+        }
+
+        /* Выбор режима */
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .mode-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 12px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            border-color: white;
+        }
+
+        .mode-name {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .mode-desc {
+            font-size: 10px;
+            opacity: 0.8;
+        }
+
+        /* Основная карточка игры */
+        .game-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        /* Статистика */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 15px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: white;
+            font-size: 11px;
+        }
+
+        .stat-value {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* Комбо */
+        .combo-container {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .combo-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+
+        .combo-bar {
+            width: 100%;
+            height: 4px;
+            background: #ddd;
+            border-radius: 2px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .combo-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        /* Область для тапов */
+        .tap-area {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            text-align: center;
+            min-height: 350px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .tap-area:active {
+            transform: scale(0.98);
+        }
+
+        .tap-circle {
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(255,255,255,0.9), rgba(255,255,255,0.3));
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .tap-icon {
+            font-size: 70px;
+        }
+
+        .tap-text {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* Кнопки */
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            flex: 1;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.6;
+        }
+
+        /* Кнопка звука */
+        .sound-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 24px;
+            z-index: 100;
+        }
+
+        /* Окно результатов */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            text-align: center;
+            max-width: 300px;
+        }
+
+        .final-score {
+            font-size: 64px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        /* Всплывающие цифры */
+        .floating-number {
+            position: fixed;
+            font-size: 28px;
+            font-weight: bold;
+            color: gold;
+            pointer-events: none;
+            animation: floatUp 0.8s ease-out forwards;
+            z-index: 1000;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-80px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Мировой рейтинг -->
+        <div class="rank-bar" id="rankBar">
+            <div class="rank-title">
+                <span>🌍 МИРОВОЙ РЕЙТИНГ</span>
+                <span id="playerRank">#???</span>
+            </div>
+            <div class="rank-list" id="rankList">
+                <div class="rank-item">Загрузка...</div>
+            </div>
+        </div>
+
+        <!-- Выбор режима -->
+        <div class="mode-selector" id="modeSelector">
+            <div class="mode-btn active" data-mode="sprint">
+                <div class="mode-name">⚡ СПРИНТ</div>
+                <div class="mode-desc">5 секунд</div>
+            </div>
+            <div class="mode-btn" data-mode="marathon">
+                <div class="mode-name">🏃 МАРАФОН</div>
+                <div class="mode-desc">30 секунд</div>
+            </div>
+            <div class="mode-btn" data-mode="precision">
+                <div class="mode-name">🎯 ТОЧНОСТЬ</div>
+                <div class="mode-desc">10 тапов</div>
+            </div>
+            <div class="mode-btn" data-mode="sudden">
+                <div class="mode-name">💀 ВНЕЗАПНО</div>
+                <div class="mode-desc">? секунд</div>
+            </div>
+        </div>
+
+        <div class="game-card">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">👆 ТАПЫ</div>
+                    <div class="stat-value" id="tapCount">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">⏱️ ВРЕМЯ</div>
+                    <div class="stat-value" id="timeDisplay">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">🔥 КОМБО</div>
+                    <div class="stat-value" id="comboCount">0x</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">💯 БОНУС</div>
+                    <div class="stat-value" id="bonusDisplay">0</div>
+                </div>
+            </div>
+
+            <div class="combo-container">
+                <div class="combo-text" id="comboText">⚡ ТАПАЙ! ⚡</div>
+                <div class="combo-bar">
+                    <div class="combo-fill" id="comboFill"></div>
+                </div>
+            </div>
+
+            <div class="tap-area" id="tapArea">
+                <div class="tap-circle">
+                    <div class="tap-icon">👆</div>
+                    <div class="tap-text">ТАПАЙ СЮДА!</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="control-btn" id="startBtn">🚀 СТАРТ</button>
+                <button class="control-btn" id="resetBtn">🔄 СБРОС</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sound-toggle" id="soundToggle">🔊</div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <h2>🎉 ИГРА ОКОНЧЕНА 🎉</h2>
+            <div class="final-score" id="finalScore">0</div>
+            <div id="modalMessage"></div>
+            <button class="control-btn" onclick="closeModal()" style="margin-top:20px">ИГРАТЬ СНОВА</button>
+        </div>
+    </div>
+
+    <script>
+        // ========== ВСЁ ДЛЯ ИГРЫ ==========
+        
+        // Переменные
+        let currentMode = 'sprint';
+        let taps = 0;
+        let timeLeft = 5;
+        let combo = 0;
+        let maxCombo = 0;
+        let totalBonus = 0;
+        let gameActive = false;
+        let gameInterval = null;
+        let lastTapTime = 0;
+        let precisionHits = 0;
+        
+        // Рекорды
+        let records = {
+            sprint: localStorage.getItem('record_sprint') || 0,
+            marathon: localStorage.getItem('record_marathon') || 0,
+            precision: localStorage.getItem('record_precision') || 0,
+            sudden: localStorage.getItem('record_sudden') || 0
+        };
+        
+        // Рейтинг
+        let globalRankings = {
+            sprint: [42, 38, 35, 33, 30],
+            marathon: [180, 165, 150, 140, 135],
+            precision: [10, 10, 9, 9, 8],
+            sudden: [35, 32, 30, 28, 26]
+        };
+        
+        let soundEnabled = true;
+        
+        // Получаем элементы
+        const tapCountEl = document.getElementById('tapCount');
+        const timeDisplayEl = document.getElementById('timeDisplay');
+        const comboCountEl = document.getElementById('comboCount');
+        const bonusDisplayEl = document.getElementById('bonusDisplay');
+        const comboText = document.getElementById('comboText');
+        const comboFill = document.getElementById('comboFill');
+        const tapArea = document.getElementById('tapArea');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const soundToggle = document.getElementById('soundToggle');
+        
+        // Звуки
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                if (type === 'tap') {
+                    oscillator.frequency.value = 800;
+                    gainNode.gain.value = 0.1;
+                } else if (type === 'combo') {
+                    oscillator.frequency.value = 1200;
+                    gainNode.gain.value = 0.15;
+                } else if (type === 'gameover') {
+                    oscillator.frequency.value = 300;
+                    gainNode.gain.value = 0.15;
+                } else if (type === 'start') {
+                    oscillator.frequency.value = 1000;
+                    gainNode.gain.value = 0.15;
+                }
+                
+                oscillator.start();
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.5);
+                oscillator.stop(audioContext.currentTime + 0.3);
+                setTimeout(() => audioContext.close(), 500);
+            } catch(e) {}
+        }
+        
+        // Всплывающая цифра
+        function createFloatingNumber(x, y, text) {
+            const floating = document.createElement('div');
+            floating.className = 'floating-number';
+            floating.textContent = text;
+            floating.style.left = (x - 20) + 'px';
+            floating.style.top = (y - 20) + 'px';
+            document.body.appendChild(floating);
+            setTimeout(() => floating.remove(), 800);
+        }
+        
+        // Частицы
+        function createParticles(x, y) {
+            for (let i = 0; i < 5; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'fixed';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.width = '4px';
+                particle.style.height = '4px';
+                particle.style.background = 'gold';
+                particle.style.borderRadius = '50%';
+                particle.style.pointerEvents = 'none';
+                particle.style.zIndex = '999';
+                
+                const angle = Math.random() * Math.PI * 2;
+                const vel = Math.random() * 5 + 2;
+                let vx = Math.cos(angle) * vel;
+                let vy = Math.sin(angle) * vel;
+                let posX = x, posY = y;
+                let opacity = 1;
+                
+                document.body.appendChild(particle);
+                
+                function animate() {
+                    posX += vx;
+                    posY += vy;
+                    opacity -= 0.02;
+                    particle.style.left = posX + 'px';
+                    particle.style.top = posY + 'px';
+                    particle.style.opacity = opacity;
+                    if (opacity > 0) requestAnimationFrame(animate);
+                    else particle.remove();
+                }
+                animate();
+            }
+        }
+        
+        // Обновление комбо
+        function updateCombo() {
+            comboCountEl.textContent = combo + 'x';
+            if (combo >= 10) comboText.textContent = '💥 БЕШЕНЫЙ КОМБО! 💥';
+            else if (combo >= 5) comboText.textContent = '⚡ ОГНЕННОЕ КОМБО! ⚡';
+            else if (combo >= 3) comboText.textContent = '🔥 ХОРОШО! 🔥';
+            else comboText.textContent = '⚡ ТАПАЙ! ⚡';
+            
+            let fillPercent = Math.min((combo / 20) * 100, 100);
+            comboFill.style.width = fillPercent + '%';
+            if (combo > maxCombo) maxCombo = combo;
+        }
+        
+        // Обработка тапа
+        function handleTap(e) {
+            if (!gameActive) return;
+            
+            let clientX, clientY;
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+                e.preventDefault();
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            
+            let now = Date.now();
+            let timeSinceLastTap = now - lastTapTime;
+            
+            if (timeSinceLastTap < 500) combo++;
+            else combo = 1;
+            lastTapTime = now;
+            
+            let bonus = Math.floor(combo / 5);
+            totalBonus += bonus;
+            
+            taps++;
+            bonusDisplayEl.textContent = totalBonus;
+            
+            if (currentMode === 'precision') {
+                precisionHits++;
+                if (precisionHits >= 10) endGame();
+            }
+            
+            tapCountEl.textContent = taps;
+            updateCombo();
+            
+            createFloatingNumber(clientX, clientY, '+' + (1 + bonus));
+            createParticles(clientX, clientY);
+            playSound(combo > 3 && combo % 5 === 0 ? 'combo' : 'tap');
+            
+            tapArea.style.transform = 'scale(0.98)';
+            setTimeout(() => tapArea.style.transform = 'scale(1)', 100);
+        }
+        
+        // Таймер
+        function updateTimer() {
+            if (!gameActive) return;
+            
+            if (currentMode !== 'precision') {
+                timeLeft -= 0.1;
+                if (timeLeft <= 0) endGame();
+            }
+            
+            if (currentMode === 'precision') {
+                timeDisplayEl.textContent = precisionHits + '/10';
+            } else {
+                timeDisplayEl.textContent = timeLeft.toFixed(1);
+            }
+        }
+        
+        // Конец игры
+        function endGame() {
+            gameActive = false;
+            if (gameInterval) clearInterval(gameInterval);
+            
+            let finalTaps = taps + totalBonus;
+            playSound('gameover');
+            
+            if (finalTaps > records[currentMode]) {
+                records[currentMode] = finalTaps;
+                localStorage.setItem('record_' + currentMode, finalTaps);
+                updateRankings(currentMode, finalTaps);
+            }
+            
+            document.getElementById('finalScore').textContent = finalTaps;
+            let message = 'Макс. комбо: ' + maxCombo + 'x<br>Бонус: +' + totalBonus;
+            if (finalTaps >= records[currentMode]) message += '<br>🏆 НОВЫЙ РЕКОРД! 🏆';
+            document.getElementById('modalMessage').innerHTML = message;
+            document.getElementById('resultModal').style.display = 'flex';
+            
+            startBtn.disabled = false;
+            startBtn.textContent = '🚀 СТАРТ';
+        }
+        
+        // Старт игры
+        function startGame() {
+            if (gameActive) return;
+            
+            taps = 0;
+            combo = 0;
+            maxCombo = 0;
+            totalBonus = 0;
+            precisionHits = 0;
+            lastTapTime = 0;
+            
+            if (currentMode === 'sprint') timeLeft = 5;
+            else if (currentMode === 'marathon') timeLeft = 30;
+            else if (currentMode === 'sudden') timeLeft = Math.random() * 5 + 3;
+            else timeLeft = 0;
+            
+            tapCountEl.textContent = taps;
+            comboCountEl.textContent = '0x';
+            bonusDisplayEl.textContent = totalBonus;
+            if (currentMode === 'precision') timeDisplayEl.textContent = '0/10';
+            else timeDisplayEl.textContent = timeLeft.toFixed(1);
+            comboFill.style.width = '0%';
+            comboText.textContent = '⚡ ТАПАЙ! ⚡';
+            
+            gameActive = true;
+            playSound('start');
+            
+            gameInterval = setInterval(updateTimer, 100);
+            startBtn.disabled = true;
+            startBtn.textContent = '🎮 ИГРА ИДЕТ...';
+        }
+        
+        // Сброс
+        function resetGame() {
+            if (gameActive) {
+                if (gameInterval) clearInterval(gameInterval);
+                gameActive = false;
+            }
+            taps = 0;
+            combo = 0;
+            maxCombo = 0;
+            totalBonus = 0;
+            tapCountEl.textContent = taps;
+            comboCountEl.textContent = '0x';
+            bonusDisplayEl.textContent = totalBonus;
+            comboFill.style.width = '0%';
+            comboText.textContent = '⚡ ТАПАЙ! ⚡';
+            startBtn.disabled = false;
+            startBtn.textContent = '🚀 СТАРТ';
+            if (currentMode === 'precision') timeDisplayEl.textContent = '0/10';
+            else if (currentMode === 'sprint') timeDisplayEl.textContent = '5.0';
+            else if (currentMode === 'marathon') timeDisplayEl.textContent = '30.0';
+            else timeDisplayEl.textContent = '???';
+        }
+        
+        // Обновление рейтинга
+        function updateRankings(mode, score) {
+            let rankings = [...globalRankings[mode], score];
+            rankings.sort((a,b) => b - a);
+            globalRankings[mode] = rankings.slice(0, 5);
+            displayRankings();
+        }
+        
+        function displayRankings() {
+            const rankList = document.getElementById('rankList');
+            const topScores = globalRankings[currentMode];
+            rankList.innerHTML = '';
+            for (let i = 0; i < topScores.length; i++) {
+                let medal = '';
+                if (i === 0) medal = '🥇';
+                else if (i === 1) medal = '🥈';
+                else if (i === 2) medal = '🥉';
+                else medal = '#' + (i+1);
+                rankList.innerHTML += '<div class="rank-item"><div class="rank-name">' + medal + '</div><div class="rank-score">' + topScores[i] + '</div></div>';
+            }
+        }
+        
+        function setMode(mode) {
+            currentMode = mode;
+            const btns = document.querySelectorAll('.mode-btn');
+            for (let btn of btns) {
+                if (btn.dataset.mode === mode) btn.classList.add('active');
+                else btn.classList.remove('active');
+            }
+            resetGame();
+            displayRankings();
+        }
+        
+        function closeModal() {
+            document.getElementById('resultModal').style.display = 'none';
+            resetGame();
+        }
+        
+        // Настройка обработчиков
+        tapArea.addEventListener('click', handleTap);
+        tapArea.addEventListener('touchstart', handleTap);
+        tapArea.addEventListener('touchmove', (e) => e.preventDefault());
+        startBtn.addEventListener('click', startGame);
+        resetBtn.addEventListener('click', resetGame);
+        
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        for (let btn of modeBtns) {
+            btn.addEventListener('click', () => setMode(btn.dataset.mode));
+        }
+        
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+        });
+        
+        document.getElementById('rankBar').addEventListener('click', () => {
+            alert('🌍 ТОП-5 В МИРЕ\n\n' + 
+                  '1 место: ' + globalRankings[currentMode][0] + ' тапов\n' +
+                  '2 место: ' + globalRankings[currentMode][1] + ' тапов\n' +
+                  '3 место: ' + globalRankings[currentMode][2] + ' тапов\n\n' +
+                  'Твой рекорд: ' + records[currentMode] + ' тапов');
+        });
+        
+        displayRankings();
+        console.log('Игра готова!');
+    </script>
+</body>
+</html>
